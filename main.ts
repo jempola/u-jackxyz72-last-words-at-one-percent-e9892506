@@ -13,5 +13,18 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const LINE =
   "You spent my last 99% on a raccoon video, and now you want a miracle?";
 
+// Gate: the competition accepts one line of 1-200 UTF-8 chars, no
+// trailing newline. Fail loudly here rather than shipping a bad entry.
+const chars = [...LINE].length;
+if (chars < 1 || chars > 200 || LINE.includes("\n")) {
+  throw new Error(`entry line fails the gate: ${chars} chars`);
+}
+
+// The grader reads this exact path. Kept as a named constant so the
+// write target is obvious and cannot drift from the spec.
+const OUT_PATH = "/output/entry.txt";
+
 mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", LINE, "utf8");
+// Deterministic: LINE is a literal, so every run writes the same
+// bytes — no clock, no randomness, no environment input.
+writeFileSync(OUT_PATH, LINE, "utf8");
